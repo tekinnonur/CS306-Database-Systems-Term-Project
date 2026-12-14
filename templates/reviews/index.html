@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Reviews{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-chat-square-heart"></i> Pharmacy Reviews</h1>
+    <p class="text-muted mb-0">Patient feedback stored in MongoDB (collection <code>reviews</code>) · Owner: Onur Tekin</p>
+  </div>
+  <a href="{{ url_for('reviews.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New review</a>
+</div>
+
+<form method="get" class="filter-bar row g-2 align-items-end">
+  <div class="col-md-4">
+    <label class="form-label small">Pharmacy</label>
+    <select name="pharmacy" class="form-select">
+      <option value="">All pharmacies</option>
+      {% for lic, name in pharmacies.items() %}
+        <option value="{{ lic }}" {{ 'selected' if filters.pharmacy == lic }}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small">Min rating</label>
+    <select name="min_rating" class="form-select">
+      <option value="">Any</option>
+      {% for i in range(1, 6) %}<option value="{{ i }}" {{ 'selected' if filters.min_rating == i|string }}>{{ i }}+ ★</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small">Tag</label>
+    <select name="tag" class="form-select">
+      <option value="">Any</option>
+      {% for t in tags %}<option value="{{ t }}" {{ 'selected' if filters.tag == t }}>{{ t }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small">Search text</label>
+    <input type="text" name="q" class="form-control" value="{{ filters.q }}" placeholder="name or comment">
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button class="btn btn-primary flex-fill"><i class="bi bi-funnel"></i> Filter</button>
+    <a href="{{ url_for('reviews.index') }}" class="btn btn-light">Reset</a>
+  </div>
+</form>
+
+<div class="card shadow-sm"><div class="card-body p-0">
+<table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Pharmacy</th><th>Patient</th><th>Rating</th><th>Comment</th><th>Date</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for r in reviews %}
+    <tr>
+      <td>{{ pharmacies.get(r.pharmacy_license_no, r.pharmacy_license_no ~ ' (deleted)') }}</td>
+      <td>{{ r.patient_name }}</td>
+      <td class="rating-stars">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</td>
+      <td>{{ r.comment }}<div class="mt-1">{% for t in r.tags %}<span class="tag-pill">{{ t }}</span>{% endfor %}</div></td>
+      <td class="small text-muted">{{ r.created_at.strftime('%d.%m.%Y') }}</td>
+      <td class="text-end text-nowrap">
+        <a href="{{ url_for('reviews.edit', review_id=r._id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+        <form method="post" action="{{ url_for('reviews.delete', review_id=r._id) }}" class="d-inline js-confirm-delete"
+              data-confirm="Delete the review by {{ r.patient_name }}? This cannot be undone.">
+          <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-center text-muted py-4">No reviews match these filters.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+<p class="small text-muted mt-2">{{ reviews|length }} review(s) shown.</p>
+{% endblock %}

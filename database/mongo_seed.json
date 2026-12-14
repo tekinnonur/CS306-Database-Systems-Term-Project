@@ -1,0 +1,9 @@
+[
+  {"pharmacy_license_no": "LIC-34-001", "patient_name": "Hasan Yıldız", "rating": 5, "comment": "Very helpful pharmacist, explained how to take my medicine.", "tags": ["helpful", "friendly"], "created_at": "2026-12-02T10:15:00"},
+  {"pharmacy_license_no": "LIC-34-001", "patient_name": "Derya Uçar", "rating": 4, "comment": "Had everything in stock, a bit crowded in the evening.", "tags": ["well-stocked", "crowded"], "created_at": "2026-12-06T18:40:00"},
+  {"pharmacy_license_no": "LIC-34-002", "patient_name": "Kerem's mother", "rating": 5, "comment": "Fast service with a child's prescription on a duty night.", "tags": ["fast", "friendly"], "created_at": "2026-12-03T22:05:00"},
+  {"pharmacy_license_no": "LIC-06-001", "patient_name": "Fatma Erdem", "rating": 3, "comment": "Good advice but I waited almost twenty minutes.", "tags": ["helpful", "slow"], "created_at": "2026-12-05T14:20:00"},
+  {"pharmacy_license_no": "LIC-35-001", "patient_name": "Merve Aksoy", "rating": 4, "comment": "Clean and calm, staff found a substitute for my cream.", "tags": ["clean", "helpful"], "created_at": "2026-12-09T11:00:00"},
+  {"pharmacy_license_no": "LIC-34-003", "patient_name": "Oğuz Tan", "rating": 2, "comment": "Medicine was out of stock and they did not offer to order it.", "tags": ["slow"], "created_at": "2026-12-11T09:30:00"},
+  {"pharmacy_license_no": "LIC-06-001", "patient_name": "Selim Akın", "rating": 5, "comment": "Open on a holiday and very friendly, thank you!", "tags": ["friendly", "fast"], "created_at": "2026-12-12T20:10:00"}
+]

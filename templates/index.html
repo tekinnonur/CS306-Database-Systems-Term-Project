@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Welcome to PharmaNet</h1>
+    <p class="text-muted mb-0">Pharmacies, medicines, prescriptions (MySQL) and pharmacy reviews (MongoDB).</p>
+  </div>
+</div>
+
+{% for e in errors %}
+  <div class="alert alert-danger"><i class="bi bi-plug"></i> Connection problem — {{ e }}</div>
+{% endfor %}
+
+<div class="row g-3">
+  {% set cards = [
+    ("Pharmacy", "Pharmacies", "bi-shop", "pharmacies.index"),
+    ("Medicine", "Medicines", "bi-capsule", "medicines.index"),
+    ("Prescription", "Prescriptions", "bi-file-earmark-medical", "prescriptions.index"),
+    ("Reviews", "Reviews (MongoDB)", "bi-chat-square-heart", "reviews.index"),
+  ] %}
+  {% for key, label, icon, endpoint in cards %}
+  <div class="col-6 col-lg-3">
+    <a href="{{ url_for(endpoint) }}" class="text-decoration-none text-reset">
+      <div class="stat-card h-100">
+        <i class="bi {{ icon }}"></i>
+        <div class="stat-value">{{ counts.get(key, '—') }}</div>
+        <div class="text-muted">{{ label }}</div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

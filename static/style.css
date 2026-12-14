@@ -1,0 +1,32 @@
+/* Shared theme - use these classes on every page so the app looks consistent. */
+:root {
+  --brand: #0f766e;        /* teal */
+  --brand-dark: #115e59;
+  --brand-soft: #ccfbf1;
+  --bg: #f4f7f6;
+  --bs-primary: var(--brand);
+  --bs-link-color: var(--brand);
+}
+
+body { font-family: "Inter", system-ui, sans-serif; background: var(--bg); color: #1f2937; }
+
+.app-navbar { background: linear-gradient(90deg, var(--brand-dark), var(--brand)); }
+.app-navbar .nav-link { border-radius: .5rem; margin-left: .25rem; }
+.app-navbar .nav-link.active, .app-navbar .nav-link:hover { background: rgba(255,255,255,.15); }
+
+.page-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.page-header h1 { font-size: 1.6rem; font-weight: 700; margin: 0; }
+
+.btn-primary { --bs-btn-bg: var(--brand); --bs-btn-border-color: var(--brand); --bs-btn-hover-bg: var(--brand-dark); --bs-btn-hover-border-color: var(--brand-dark); --bs-btn-active-bg: var(--brand-dark); }
+.btn-outline-primary { --bs-btn-color: var(--brand); --bs-btn-border-color: var(--brand); --bs-btn-hover-bg: var(--brand); --bs-btn-hover-border-color: var(--brand); }
+
+.card { border: none; border-radius: .9rem; }
+.table thead th { background: #f0fdfa; color: var(--brand-dark); font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; }
+.filter-bar { background: #fff; border-radius: .9rem; padding: 1rem; margin-bottom: 1rem; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+
+.stat-card { border-radius: .9rem; background: #fff; padding: 1.25rem; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.stat-card .stat-value { font-size: 2rem; font-weight: 700; color: var(--brand); }
+.stat-card i { font-size: 1.6rem; color: var(--brand); }
+
+.rating-stars { color: #f59e0b; white-space: nowrap; }
+.tag-pill { background: var(--brand-soft); color: var(--brand-dark); border-radius: 999px; padding: .1rem .6rem; font-size: .75rem; margin-right: .25rem; }
