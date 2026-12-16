@@ -110,7 +110,7 @@ Each member adds screenshots for their page: insert, retrieve, search/filter, up
 | Delete — confirmation | Confirmation dialog before deleting | ![](screenshots/reviews/6-delete-confirm.png) |
 | Delete — result | "Review deleted." and the review is gone | ![](screenshots/reviews/7-delete-success.png) |
 | Invalid input | Empty form → 4 validation errors, nothing saved | ![](screenshots/reviews/8-invalid.png) |
-| Database evidence | `reviews` collection in MongoDB Compass | _TODO: screenshots/reviews/9-mongodb.png_ |
+| Database evidence | `pharmacy_nosql.reviews` in MongoDB Compass: 7 documents with all fields | ![](screenshots/reviews/9-mongodb.png) |
 
 ### Pharmacies — Altyn Jytdanova
 _TODO_
