@@ -129,8 +129,23 @@ _TODO_
 ### Medicines & Stock — Ece Gönüldaş
 _TODO_
 
-### Prescriptions — Egemen Kuş
-_TODO_
+### Prescriptions (MySQL) — Egemen Kuş
+
+The same Workbench query is used for every MySQL check:
+`SELECT p.e_code, p.issue_date, p.color, p.pharmacy_license_no, pm.barcode, pm.dosage, pm.box_count FROM pharmacy_db.Prescription p LEFT JOIN pharmacy_db.Prescription_Medicine pm ON pm.e_code = p.e_code WHERE p.e_code = 'ERX-0007';`
+
+| Test | Result | Screenshot |
+|---|---|---|
+| Retrieve all prescriptions | List shows all 6 sample prescriptions with color badges, doctor, patient, pharmacy and medicine count | ![](screenshots/prescriptions/1-list.png) |
+| Insert — form | E-code ERX-0007 suggested; color, doctor, patient chosen from dropdowns filled from MySQL | ![](screenshots/prescriptions/2-create-form.png) |
+| Insert — result | Prescription created, then Demo Ibuprofen 200 mg (2 boxes) added → "added to ERX-0007", total 137.00 ₺ | ![](screenshots/prescriptions/3-create-success.png) |
+| Insert — MySQL evidence | Workbench: ERX-0007 stored with color Orange, no pharmacy (NULL) and its medicine line | ![](screenshots/prescriptions/4-create-mysql.png) |
+| Search / filter | Color White + issued 01.12.2026–08.12.2026 → only ERX-0004, ERX-0002, ERX-0001 (3 shown) | ![](screenshots/prescriptions/5-filter.png) |
+| Update | Color changed to Purple and pharmacy set to Hayat Eczanesi → "Prescription ERX-0007 updated." | ![](screenshots/prescriptions/6-update.png) |
+| Update — MySQL evidence | Workbench: same row now has color Purple and pharmacy LIC-34-001 | ![](screenshots/prescriptions/7-update-mysql.png) |
+| Delete — confirmation | Dialog warns that the prescription's medicine line is deleted too | ![](screenshots/prescriptions/8-delete-confirm.png) |
+| Delete — MySQL evidence | Workbench: query returns 0 records; the prescription and its Prescription_Medicine row are gone (ON DELETE CASCADE) | ![](screenshots/prescriptions/9-delete-mysql.png) |
+| Invalid input | Empty form → 5 validation errors (e-code, date, color, doctor, patient), nothing saved | ![](screenshots/prescriptions/10-invalid.png) |
 
 ---
 
