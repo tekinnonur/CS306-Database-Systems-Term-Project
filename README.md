@@ -17,7 +17,9 @@ Pharmacies, medicines, stock and prescriptions live in **MySQL**; patient review
 Requirements: Python 3.10+, MySQL 8.0, MongoDB (local install or Atlas).
 
 ```bash
-# 1. install Python packages
+# 1. create a virtual environment and install Python packages
+python3 -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
 # 2. create your config file and put your own MySQL password / Mongo URI in it
@@ -31,6 +33,10 @@ python app.py
 ```
 
 Open http://127.0.0.1:5000. The dashboard shows record counts from both databases; if a connection fails, the error is shown there.
+
+On macOS, port 5000 may be taken by AirPlay Receiver. If the app does not open, run it on another port: `flask --app app run --port 5001` and open http://127.0.0.1:5001.
+
+Optional: validation unit tests for the Medicines page run with `python -m unittest discover -s tests -v`.
 
 ## 2. Database design
 
@@ -115,7 +121,7 @@ Tables: `Prescription` and `Prescription_Medicine`. Files: `routes/prescriptions
 
 ## 5. Testing (screenshots)
 
-Each member adds screenshots for their page: insert, retrieve, search/filter, update, delete, invalid input — plus MongoDB Compass / MySQL Workbench evidence.
+Each page was tested for insert, retrieve, search/filter, update, delete and invalid input. Evidence from the databases themselves is included: MongoDB Compass for the reviews collection, MySQL Workbench / MySQL CLI queries for the relational pages.
 
 ### Pharmacy Reviews (MongoDB) — Onur Tekin
 
@@ -200,24 +206,3 @@ The same Workbench query is used for every MySQL check:
 | Delete — confirmation | Dialog warns that the prescription's medicine line is deleted too | ![](screenshots/prescriptions/8-delete-confirm.png) |
 | Delete — MySQL evidence | Workbench: query returns 0 records; the prescription and its Prescription_Medicine row are gone (ON DELETE CASCADE) | ![](screenshots/prescriptions/9-delete-mysql.png) |
 | Invalid input | Empty form → 5 validation errors (e-code, date, color, doctor, patient), nothing saved | ![](screenshots/prescriptions/10-invalid.png) |
-
----
-
-## For team members: how to build your page
-
-1. Your files are already there: `routes/<your page>.py` and `templates/<your page>/index.html`. The list (Read) works already.
-2. Copy the pattern from `routes/reviews.py` + `templates/reviews/` (form, validation, flash, delete).
-3. MySQL write example:
-   ```python
-   import mysql.connector
-   from db import execute, mysql_error_message
-   try:
-       execute("DELETE FROM Pharmacy WHERE license_no = %s", (license_no,))
-       flash("Pharmacy deleted.", "success")
-   except mysql.connector.Error as err:
-       flash(mysql_error_message(err), "danger")   # e.g. RESTRICT foreign key
-   ```
-   Always use `%s` parameters, never build SQL with f-strings from user input.
-4. Delete buttons: `<form method="post" class="js-confirm-delete" data-confirm="Delete X?">` — the confirmation pops up automatically.
-5. Sample data: add rows only in **your section** of `database/seed.sql`, then run `python init_db.py`.
-6. Only edit your own route/template files; ask Onur before changing `base.html`, `db.py` or `style.css`.
