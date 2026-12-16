@@ -4,16 +4,115 @@
 <div class="page-header">
   <div>
     <h1><i class="bi bi-shop"></i> Pharmacies</h1>
-    <p class="text-muted mb-0">Owner: Altyn Jytdanova &middot; starter page (Read only for now)</p>
+    <p class="text-muted mb-0">Pharmacies, pharmacists and duty days (MySQL) · Owner: Altyn Jytdanova</p>
   </div>
+  <a href="{{ url_for('pharmacies.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New pharmacy</a>
 </div>
-<div class="card shadow-sm"><div class="card-body p-0">
+
+<form method="get" class="filter-bar row g-2 align-items-end">
+  <div class="col-md-5">
+    <label class="form-label small">City</label>
+    <select name="city" class="form-select">
+      <option value="">All cities</option>
+      {% for c in cities %}<option value="{{ c }}" {{ 'selected' if filters.city == c }}>{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-5">
+    <label class="form-label small">District</label>
+    <input type="text" name="district" class="form-control" value="{{ filters.district }}" placeholder="e.g. Tuzla">
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button class="btn btn-primary flex-fill"><i class="bi bi-search"></i> Search</button>
+    <a href="{{ url_for('pharmacies.index') }}" class="btn btn-light">Reset</a>
+  </div>
+</form>
+
+<div class="card shadow-sm"><div class="card-body p-0"><div class="table-responsive">
 <table class="table table-hover align-middle mb-0">
-  <thead><tr>{% for col in (rows[0].keys() if rows else []) %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+  <thead><tr><th>License no</th><th>Name</th><th>City</th><th>District</th><th>Phone</th><th>Owner</th><th class="text-end">Actions</th></tr></thead>
   <tbody>
-  {% for r in rows %}<tr>{% for v in r.values() %}<td>{{ v if v is not none else '—' }}</td>{% endfor %}</tr>
-  {% else %}<tr><td class="text-center text-muted py-4">No records.</td></tr>{% endfor %}
+  {% for p in pharmacies %}
+    <tr>
+      <td>{{ p.license_no }}</td><td>{{ p.name }}</td><td>{{ p.city }}</td><td>{{ p.district }}</td>
+      <td>{{ p.phone or '—' }}</td><td>{{ p.owner }}</td>
+      <td class="text-end text-nowrap">
+        <a href="{{ url_for('pharmacies.edit', license_no=p.license_no) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+        <form method="post" action="{{ url_for('pharmacies.delete', license_no=p.license_no) }}" class="d-inline js-confirm-delete"
+              data-confirm="Delete {{ p.name }}? Its {{ p.stock_count }} stock record(s) and {{ p.duty_count }} duty day(s) will also be deleted, and its prescriptions will show as not dispensed.">
+          <button class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="text-center text-muted py-4">No pharmacies match this search.</td></tr>
+  {% endfor %}
   </tbody>
 </table>
-</div></div>
+</div></div></div>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-7" id="pharmacists">
+    <h2 class="h5 fw-bold"><i class="bi bi-person-badge"></i> Pharmacists</h2>
+    <form method="post" action="{{ url_for('pharmacies.add_pharmacist') }}" novalidate class="filter-bar row g-2">
+      <div class="col-sm-3"><input name="diploma_no" class="form-control" placeholder="Diploma no" maxlength="20"></div>
+      <div class="col-sm-4"><input name="name" class="form-control" placeholder="Name" maxlength="100"></div>
+      <div class="col-sm-3"><input name="graduation_year" type="number" class="form-control" placeholder="Grad. year"></div>
+      <div class="col-sm-2 d-grid"><button class="btn btn-primary">Add</button></div>
+    </form>
+    <div class="card shadow-sm"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Diploma no</th><th>Name</th><th>Year</th><th>Owns</th><th></th></tr></thead>
+      <tbody>
+      {% for ph in pharmacists %}
+        <tr>
+          <td>{{ ph.diploma_no }}</td><td>{{ ph.name }}</td><td>{{ ph.graduation_year }}</td><td>{{ ph.pharmacy or '—' }}</td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('pharmacies.delete_pharmacist', diploma_no=ph.diploma_no) }}" class="js-confirm-delete"
+                  data-confirm="Delete pharmacist {{ ph.name }}?">
+              <button class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div></div></div>
+  </div>
+
+  <div class="col-lg-5" id="duty-days">
+    <h2 class="h5 fw-bold"><i class="bi bi-moon-stars"></i> Duty days</h2>
+    <form method="post" action="{{ url_for('pharmacies.add_duty_day') }}" novalidate class="filter-bar row g-2">
+      <div class="col-sm-5">
+        <select name="license_no" class="form-select">
+          <option value="">Pharmacy…</option>
+          {% for p in all_pharmacies %}<option value="{{ p.license_no }}">{{ p.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-5"><input name="duty_date" type="date" class="form-control"></div>
+      <div class="col-sm-2 d-grid"><button class="btn btn-primary">Add</button></div>
+    </form>
+    <div class="card shadow-sm"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Date</th><th>Pharmacy</th><th></th></tr></thead>
+      <tbody>
+      {% for d in duty_days %}
+        <tr>
+          <td class="text-nowrap">{{ d.duty_date.strftime('%d.%m.%Y') }}</td><td>{{ d.name }} ({{ d.district }})</td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('pharmacies.delete_duty_day') }}" class="js-confirm-delete"
+                  data-confirm="Delete the duty day of {{ d.name }} on {{ d.duty_date.strftime('%d.%m.%Y') }}?">
+              <input type="hidden" name="license_no" value="{{ d.license_no }}">
+              <input type="hidden" name="duty_date" value="{{ d.duty_date }}">
+              <button class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" class="text-center text-muted py-4">No duty days.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div></div></div>
+  </div>
+</div>
 {% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New pharmacy' if mode == 'create' else 'Edit pharmacy' }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-shop"></i> {{ 'New pharmacy' if mode == 'create' else 'Edit pharmacy' }}</h1>
+  <a href="{{ url_for('pharmacies.index') }}" class="btn btn-light"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card shadow-sm"><div class="card-body">
+<form method="post" novalidate class="row g-3">
+  <div class="col-md-6">
+    <label class="form-label">License no *</label>
+    <input name="license_no" class="form-control" maxlength="20" value="{{ pharmacy.get('license_no', '') }}"
+           placeholder="LIC-34-004" {{ 'readonly disabled' if mode == 'edit' }}>
+    {% if mode == 'edit' %}<div class="form-text">The license no cannot be changed.</div>{% endif %}
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Name *</label>
+    <input name="name" class="form-control" maxlength="100" value="{{ pharmacy.get('name', '') }}">
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">City *</label>
+    <input name="city" class="form-control" maxlength="50" value="{{ pharmacy.get('city', '') }}">
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">District *</label>
+    <input name="district" class="form-control" maxlength="50" value="{{ pharmacy.get('district', '') }}">
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Phone</label>
+    <input name="phone" class="form-control" maxlength="20" value="{{ pharmacy.get('phone') or '' }}">
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Owner (pharmacist) *</label>
+    <select name="owner_diploma_no" class="form-select">
+      <option value="">Select a pharmacist…</option>
+      {% for o in owners %}
+        <option value="{{ o.diploma_no }}" {{ 'selected' if pharmacy.get('owner_diploma_no') == o.diploma_no }}>{{ o.name }} ({{ o.diploma_no }})</option>
+      {% endfor %}
+    </select>
+    <div class="form-text">Only pharmacists without another pharmacy are listed. Add new ones on the Pharmacies page.</div>
+  </div>
+  <div class="col-12">
+    <button class="btn btn-primary"><i class="bi bi-check-lg"></i> {{ 'Add pharmacy' if mode == 'create' else 'Save changes' }}</button>
+  </div>
+</form>
+</div></div>
+{% endblock %}
