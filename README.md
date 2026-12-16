@@ -144,6 +144,7 @@ Each member adds screenshots for their page: insert, retrieve, search/filter, up
 | Delete — result | "Pharmacy deleted." and the pharmacy is gone | ![](screenshots/pharmacies/7-delete-success.png) |
 | Invalid input | License no that already exists → error message, nothing saved | ![](screenshots/pharmacies/8-invalid.png) |
 | Database constraint | Deleting a pharmacist who owns a pharmacy is blocked with a clear message | ![](screenshots/pharmacies/9-restrict.png) |
+| Database evidence | `SELECT * FROM Pharmacy` in MySQL Workbench shows the rows saved by the app | ![](screenshots/pharmacies/10-workbench.png) |
 
 ### Medicines & Stock — Ece Gönüldaş
 _TODO_
