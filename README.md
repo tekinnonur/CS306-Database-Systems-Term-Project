@@ -98,6 +98,27 @@ _TODO_
 
 Each member adds screenshots for their page: insert, retrieve, search/filter, update, delete, invalid input — plus MongoDB Compass / MySQL Workbench evidence.
 
+### Pharmacy Reviews (MongoDB) — Onur Tekin
+
+| Test | Result | Screenshot |
+|---|---|---|
+| Retrieve all reviews | List shows all documents, newest first, pharmacy names read from MySQL | ![](screenshots/reviews/1-list.png) |
+| Insert — form | Pharmacy, patient, rating, tags, comment filled in | ![](screenshots/reviews/2-create-form.png) |
+| Insert — result | "Review added." and the new review appears at the top | ![](screenshots/reviews/3-create-success.png) |
+| Search / filter | Min rating 4+ → only 4★ and 5★ reviews (6 shown) | ![](screenshots/reviews/4-filter.png) |
+| Update | Comment edited → "Review updated." | ![](screenshots/reviews/5-update.png) |
+| Delete — confirmation | Confirmation dialog before deleting | ![](screenshots/reviews/6-delete-confirm.png) |
+| Delete — result | "Review deleted." and the review is gone | ![](screenshots/reviews/7-delete-success.png) |
+| Invalid input | Empty form → 4 validation errors, nothing saved | ![](screenshots/reviews/8-invalid.png) |
+| Database evidence | `reviews` collection in MongoDB Compass | _TODO: screenshots/reviews/9-mongodb.png_ |
+
+### Pharmacies — Altyn Jytdanova
+_TODO_
+
+### Medicines & Stock — Ece Gönüldaş
+_TODO_
+
+### Prescriptions — Egemen Kuş
 _TODO_
 
 ---
