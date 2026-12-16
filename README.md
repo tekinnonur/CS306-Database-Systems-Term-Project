@@ -137,9 +137,10 @@ Each member adds screenshots for their page: insert, retrieve, search/filter, up
 |---|---|---|
 | Retrieve all pharmacies | List shows all pharmacies with their owners | ![](screenshots/pharmacies/1-list.png) |
 | Search / filter | City = Istanbul → only the 3 pharmacies in Istanbul are shown | ![](screenshots/pharmacies/2-search.png) |
+| Insert — form | License no, name, city, district and owner filled in | ![](screenshots/pharmacies/3-create-form.png) |
 | Insert — result | "Pharmacy added." and the new pharmacy appears in the list | ![](screenshots/pharmacies/4-create-success.png) |
 | Update | Name edited (license no is locked) → "Pharmacy updated." | ![](screenshots/pharmacies/5-update.png) |
-| Delete — confirmation | Confirmation dialog appears before anything is deleted (Cancel / Delete) | ![](screenshots/pharmacies/6-delete-confirm.png) |
+| Delete — confirmation | Confirmation dialog warns that the pharmacy's stock and duty days are deleted too | ![](screenshots/pharmacies/6-delete-confirm.png) |
 | Delete — result | "Pharmacy deleted." and the pharmacy is gone | ![](screenshots/pharmacies/7-delete-success.png) |
 | Invalid input | License no that already exists → error message, nothing saved | ![](screenshots/pharmacies/8-invalid.png) |
 | Database constraint | Deleting a pharmacist who owns a pharmacy is blocked with a clear message | ![](screenshots/pharmacies/9-restrict.png) |
