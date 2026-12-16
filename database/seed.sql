@@ -36,33 +36,38 @@ INSERT INTO Duty_Day (license_no, duty_date) VALUES
 -- =========================================================
 -- ECE: Manufacturer, Medicine, Stock
 -- =========================================================
+-- Data from Ece's 01_manufacturer_medicine.sql and 02_stock.sql.
+-- Fictional manufacturers, catalog entries and prices for demonstration only.
 INSERT INTO Manufacturer (name, country) VALUES
-('Atlas İlaç',      'Turkey'),
-('Boğaziçi Pharma', 'Turkey'),
-('Nordic Health',   'Sweden'),
-('Alpine Labs',     'Switzerland');
+('Demo Pharma A', 'Turkey'),
+('Demo Pharma B', 'Germany'),
+('Demo Pharma C', 'France'),
+('Demo Pharma D', 'Turkey');
 
 INSERT INTO Medicine (barcode, name, active_ingredient, form, price, manufacturer_name) VALUES
-('8690000000011', 'Ağrıkes 500 mg',     'Paracetamol',  'Tablet',  45.90, 'Atlas İlaç'),
-('8690000000028', 'Ateşdur Şurup',      'Ibuprofen',    'Syrup',   62.50, 'Atlas İlaç'),
-('8690000000035', 'Amoksil 1000 mg',    'Amoxicillin',  'Tablet', 118.75, 'Boğaziçi Pharma'),
-('8690000000042', 'Gastroprot 20 mg',   'Omeprazole',   'Capsule', 89.00, 'Boğaziçi Pharma'),
-('8690000000059', 'Allerstop 10 mg',    'Cetirizine',   'Tablet',  54.20, 'Nordic Health'),
-('8690000000066', 'Nefesaç İnhaler',    'Salbutamol',   'Inhaler',134.40, 'Nordic Health'),
-('8690000000073', 'Dermakrem %1',       'Hydrocortisone','Cream',  71.30, 'Alpine Labs'),
-('8690000000080', 'Kalbim 5 mg',        'Amlodipine',   'Tablet',  97.60, 'Alpine Labs');
+('2800000000001', 'Demo Paracetamol 500 mg',     'Paracetamol',   'Tablet',               45.00, 'Demo Pharma A'),
+('2800000000002', 'Demo Ibuprofen 200 mg',       'Ibuprofen',     'Tablet',               68.50, 'Demo Pharma B'),
+('2800000000003', 'Demo Cetirizine 10 mg',       'Cetirizine',    'Tablet',               92.00, 'Demo Pharma C'),
+('2800000000004', 'Demo Omeprazole 20 mg',       'Omeprazole',    'Capsule',             115.75, 'Demo Pharma A'),
+('2800000000005', 'Demo Metformin 500 mg',       'Metformin',     'Tablet',               79.90, 'Demo Pharma D'),
+('2800000000006', 'Demo Loratadine 10 mg',       'Loratadine',    'Tablet',               85.00, 'Demo Pharma C'),
+('2800000000007', 'Demo Amoxicillin Suspension', 'Amoxicillin',   'Suspension',          125.00, 'Demo Pharma B'),
+('2800000000008', 'Demo Vitamin C 500 mg',       'Ascorbic acid', 'Effervescent tablet', 105.00, 'Demo Pharma D');
 
+-- Ece's script put these on the first two pharmacies in license order:
+-- LIC-06-001 (8 rows) and LIC-34-001 (2 rows). Box count 0 and the
+-- expired 2025 row are intentional (out of stock / expired examples).
 INSERT INTO Stock (license_no, barcode, expiration_date, box_count) VALUES
-('LIC-34-001', '8690000000011', '2027-06-30', 40),
-('LIC-34-001', '8690000000011', '2028-01-31', 25),
-('LIC-34-001', '8690000000035', '2027-09-30', 12),
-('LIC-34-002', '8690000000028', '2027-03-31', 18),
-('LIC-34-002', '8690000000059', '2028-05-31', 30),
-('LIC-06-001', '8690000000042', '2027-11-30', 22),
-('LIC-06-001', '8690000000080', '2028-02-29', 15),
-('LIC-35-001', '8690000000066', '2027-08-31',  8),
-('LIC-35-001', '8690000000073', '2027-04-30', 10),
-('LIC-34-003', '8690000000011', '2027-12-31', 50);
+('LIC-06-001', '2800000000001', '2028-06-30', 32),
+('LIC-06-001', '2800000000001', '2029-01-31', 12),
+('LIC-06-001', '2800000000002', '2028-09-30', 18),
+('LIC-06-001', '2800000000003', '2028-12-31',  0),
+('LIC-06-001', '2800000000004', '2028-08-31', 24),
+('LIC-06-001', '2800000000005', '2028-11-30', 11),
+('LIC-06-001', '2800000000006', '2027-12-31',  8),
+('LIC-06-001', '2800000000007', '2025-01-31',  3),
+('LIC-34-001', '2800000000001', '2028-06-30', 16),
+('LIC-34-001', '2800000000008', '2028-10-31', 20);
 
 -- =========================================================
 -- EGEMEN: Hospital, Doctor, Patient, Prescription, Prescription_Medicine
@@ -96,11 +101,13 @@ INSERT INTO Prescription (e_code, issue_date, color, doctor_diploma_no, patient_
 ('ERX-0006', '2026-12-12', 'White',  'DR-2001', '10000000006', NULL);       -- not dispensed yet
 
 INSERT INTO Prescription_Medicine (e_code, barcode, dosage, box_count) VALUES
-('ERX-0001', '8690000000011', '2x1 after meals', 2),
-('ERX-0001', '8690000000042', '1x1 before breakfast', 1),
-('ERX-0002', '8690000000028', '3x5 ml',          1),
-('ERX-0003', '8690000000080', '1x1 morning',     3),
-('ERX-0004', '8690000000073', 'Apply 2x daily',  1),
-('ERX-0005', '8690000000066', '2 puffs as needed', 1),
-('ERX-0005', '8690000000059', '1x1 evening',     1),
-('ERX-0006', '8690000000035', '2x1',             2);
+('ERX-0001', '2800000000001', '2x1 after meals',      2),
+('ERX-0001', '2800000000004', '1x1 before breakfast', 1),
+('ERX-0002', '2800000000007', '2x5 ml',               1),
+('ERX-0003', '2800000000005', '2x1 with meals',       3),
+('ERX-0004', '2800000000006', '1x1 evening',          1),
+('ERX-0005', '2800000000003', '1x1 evening',          1),
+('ERX-0005', '2800000000001', '3x1 if fever',         1),
+('ERX-0006', '2800000000002', '2x1 after meals',      2);
+-- 2800000000008 (Vitamin C) is on no prescription, so it can be deleted
+-- on the Medicines page; the others are blocked by RESTRICT.

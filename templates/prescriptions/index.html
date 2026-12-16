@@ -1,19 +1,83 @@
 {% extends "base.html" %}
+{% from "prescriptions/_macros.html" import styles, color_badge, color_legend %}
 {% block title %}Prescriptions{% endblock %}
 {% block content %}
+{{ styles() }}
 <div class="page-header">
   <div>
     <h1><i class="bi bi-file-earmark-medical"></i> Prescriptions</h1>
-    <p class="text-muted mb-0">Owner: Egemen Kuş &middot; starter page (Read only for now)</p>
+    <p class="text-muted mb-0">E-prescriptions stored in MySQL (tables <code>Prescription</code>, <code>Prescription_Medicine</code>) · Owner: Egemen Kuş</p>
   </div>
+  <a href="{{ url_for('prescriptions.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New prescription</a>
 </div>
+
+<form method="get" class="filter-bar row g-2 align-items-end">
+  <div class="col-md-2">
+    <label class="form-label small">Color</label>
+    <select name="color" class="form-select">
+      <option value="">All colors</option>
+      {% for c in colors %}<option value="{{ c }}" {{ 'selected' if filters.color == c }}>{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small">Issued from</label>
+    <input type="date" name="date_from" class="form-control" value="{{ filters.date_from }}">
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small">Issued to</label>
+    <input type="date" name="date_to" class="form-control" value="{{ filters.date_to }}">
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small">Status</label>
+    <select name="status" class="form-select">
+      <option value="">Any</option>
+      <option value="dispensed" {{ 'selected' if filters.status == 'dispensed' }}>Dispensed</option>
+      <option value="pending" {{ 'selected' if filters.status == 'pending' }}>Not dispensed</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small">Search</label>
+    <input type="text" name="q" class="form-control" value="{{ filters.q }}" placeholder="e-code, patient, doctor">
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button class="btn btn-primary flex-fill"><i class="bi bi-funnel"></i> Filter</button>
+    <a href="{{ url_for('prescriptions.index') }}" class="btn btn-light">Reset</a>
+  </div>
+</form>
+
 <div class="card shadow-sm"><div class="card-body p-0">
 <table class="table table-hover align-middle mb-0">
-  <thead><tr>{% for col in (rows[0].keys() if rows else []) %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+  <thead><tr><th>E-code</th><th>Issued</th><th>Color</th><th>Doctor</th><th>Patient</th><th>Pharmacy</th><th class="text-center">Medicines</th><th class="text-end">Actions</th></tr></thead>
   <tbody>
-  {% for r in rows %}<tr>{% for v in r.values() %}<td>{{ v if v is not none else '—' }}</td>{% endfor %}</tr>
-  {% else %}<tr><td class="text-center text-muted py-4">No records.</td></tr>{% endfor %}
+  {% for r in rows %}
+    <tr>
+      <td class="text-nowrap"><a href="{{ url_for('prescriptions.detail', e_code=r.e_code) }}" class="fw-semibold text-decoration-none">{{ r.e_code }}</a></td>
+      <td class="text-nowrap">{{ r.issue_date.strftime('%d.%m.%Y') }}</td>
+      <td>{{ color_badge(r.color) }}</td>
+      <td>{{ r.doctor }}<div class="small text-muted">{{ r.specialty }}</div></td>
+      <td>{{ r.patient }}</td>
+      <td>
+        {% if r.pharmacy %}{{ r.pharmacy }} <span class="small text-muted">({{ r.pharmacy_city }})</span>
+        {% else %}<span class="badge text-bg-light border">Not dispensed</span>{% endif %}
+      </td>
+      <td class="text-center">{{ r.medicine_count }}</td>
+      <td class="text-end text-nowrap">
+        <a href="{{ url_for('prescriptions.detail', e_code=r.e_code) }}" class="btn btn-sm btn-outline-secondary" title="Medicines"><i class="bi bi-capsule"></i></a>
+        <a href="{{ url_for('prescriptions.edit', e_code=r.e_code) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+        <form method="post" action="{{ url_for('prescriptions.delete', e_code=r.e_code) }}" class="d-inline js-confirm-delete"
+              data-confirm="Delete prescription {{ r.e_code }} for {{ r.patient }}? Its {{ r.medicine_count }} medicine line(s) will be deleted too. This cannot be undone.">
+          <button class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="text-center text-muted py-4">No prescriptions match these filters.</td></tr>
+  {% endfor %}
   </tbody>
 </table>
 </div></div>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2">
+  <p class="small text-muted mb-0">{{ rows|length }} prescription(s) shown.</p>
+  {{ color_legend() }}
+</div>
 {% endblock %}

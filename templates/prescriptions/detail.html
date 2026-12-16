@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "prescriptions/_macros.html" import styles, color_badge %}
+{% block title %}{{ p.e_code }}{% endblock %}
+{% block content %}
+{{ styles() }}
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-file-earmark-medical"></i> Prescription {{ p.e_code }} {{ color_badge(p.color) }}</h1>
+    <p class="text-muted mb-0">Issued {{ p.issue_date.strftime('%d.%m.%Y') }} · {{ lines|length }} medicine(s)</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('prescriptions.index') }}" class="btn btn-light"><i class="bi bi-arrow-left"></i> All prescriptions</a>
+    <a href="{{ url_for('prescriptions.edit', e_code=p.e_code) }}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Edit</a>
+    <form method="post" action="{{ url_for('prescriptions.delete', e_code=p.e_code) }}" class="js-confirm-delete"
+          data-confirm="Delete prescription {{ p.e_code }} for {{ p.patient }}? Its {{ lines|length }} medicine line(s) will be deleted too. This cannot be undone.">
+      <button class="btn btn-outline-danger"><i class="bi bi-trash"></i> Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <dl class="row rx-info mb-0">
+    <div class="col-md-4">
+      <dt>Doctor</dt><dd>{{ p.doctor }}<div class="small text-muted">{{ p.specialty }} · {{ p.hospital }}</div></dd>
+    </div>
+    <div class="col-md-4">
+      <dt>Patient</dt><dd>{{ p.patient }}<div class="small text-muted">TC {{ p.patient_tc_no }} · born {{ p.birth_date.strftime('%d.%m.%Y') }} · {{ p.insurance_type }}</div></dd>
+    </div>
+    <div class="col-md-4">
+      <dt>Pharmacy</dt>
+      <dd>{% if p.pharmacy %}{{ p.pharmacy }}<div class="small text-muted">{{ p.pharmacy_city }} · {{ p.pharmacy_license_no }}</div>
+          {% else %}<span class="badge text-bg-light border">Not dispensed yet</span>{% endif %}</dd>
+    </div>
+  </dl>
+</div></div>
+
+<div class="card shadow-sm mb-3"><div class="card-body p-0">
+<table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Medicine</th><th>Active ingredient</th><th>Form</th><th>Dosage</th><th class="text-center">Boxes</th><th class="text-end">Price</th><th class="text-end">Subtotal</th><th class="text-end">Remove</th></tr></thead>
+  <tbody>
+  {% for l in lines %}
+    <tr>
+      <td class="fw-semibold">{{ l.name }}<div class="small text-muted">{{ l.barcode }}</div></td>
+      <td>{{ l.active_ingredient }}</td>
+      <td>{{ l.form }}</td>
+      <td>{{ l.dosage }}</td>
+      <td class="text-center">{{ l.box_count }}</td>
+      <td class="text-end text-nowrap">{{ '%.2f'|format(l.price) }} ₺</td>
+      <td class="text-end text-nowrap">{{ '%.2f'|format(l.subtotal) }} ₺</td>
+      <td class="text-end">
+        <form method="post" action="{{ url_for('prescriptions.remove_medicine', e_code=p.e_code, barcode=l.barcode) }}" class="d-inline js-confirm-delete"
+              data-confirm="Remove {{ l.name }} from prescription {{ p.e_code }}?">
+          <button class="btn btn-sm btn-outline-danger" title="Remove"><i class="bi bi-x-lg"></i></button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="text-center text-muted py-4">No medicines on this prescription yet. Add one below.</td></tr>
+  {% endfor %}
+  </tbody>
+  {% if lines %}
+  <tfoot><tr><td colspan="6" class="text-end fw-semibold">Total</td><td class="text-end fw-bold text-nowrap">{{ '%.2f'|format(total) }} ₺</td><td></td></tr></tfoot>
+  {% endif %}
+</table>
+</div></div>
+
+<div class="card shadow-sm"><div class="card-body">
+  <h2 class="h6 fw-bold mb-3"><i class="bi bi-plus-circle"></i> Add a medicine to {{ p.e_code }}</h2>
+  <form method="post" action="{{ url_for('prescriptions.add_medicine', e_code=p.e_code) }}" novalidate class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label small">Medicine *</label>
+      <select name="barcode" class="form-select" required>
+        <option value="">Select a medicine…</option>
+        {% for m in medicines %}
+          <option value="{{ m.barcode }}" {{ 'selected' if new_line.get('barcode') == m.barcode }}>
+            {{ m.name }} — {{ m.active_ingredient }}, {{ m.form }}{{ ' (already on this prescription)' if m.barcode in on_prescription }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Dosage *</label>
+      <input type="text" name="dosage" class="form-control" maxlength="50" required placeholder="e.g. 2x1 after meals" value="{{ new_line.get('dosage', '') }}">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Boxes *</label>
+      <input type="number" name="box_count" class="form-control" min="1" max="{{ max_boxes }}" step="1" required value="{{ new_line.get('box_count', '1') }}">
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> Add</button>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

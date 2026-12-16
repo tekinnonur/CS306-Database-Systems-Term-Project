@@ -88,11 +88,22 @@ static/             style.css, app.js
 ### Altyn Jytdanova — Pharmacies
 _TODO_
 
-### Ece Gönüldaş — Medicines & Stock
-_TODO_
+### Ece Gönüldaş — Medicines & Stock (MySQL)
+Implemented the MySQL-backed Medicine and Stock page, supporting create, read, update and delete operations, medicine name/active ingredient search, manufacturer selection, pharmacy-based inventory filtering, expiration dates and box quantities. Added input validation, deletion confirmation, success/error messages, and database constraint handling. Prepared example data scripts for Manufacturer, Medicine and Stock.
+- Files: `routes/medicines.py`, `routes/medicine_validation.py`, `templates/medicines/`, `static/medicine.css`
+- Deleting a medicine also deletes its stock (`ON DELETE CASCADE`), but is blocked with a readable message when the medicine is on a prescription (`ON DELETE RESTRICT`, MySQL error 1451)
+- Validation unit tests: `python -m unittest discover -s tests -v`
 
-### Egemen Kuş — Prescriptions
-_TODO_
+### Egemen Kuş — Prescriptions (MySQL)
+Tables: `Prescription` and `Prescription_Medicine`. Files: `routes/prescriptions.py`, `templates/prescriptions/`.
+- **Create:** new prescription form; doctor, patient and pharmacy are chosen from dropdowns filled from MySQL; the next free e-code (e.g. `ERX-0007`) is suggested; pharmacy can be left empty ("not dispensed yet")
+- **Read:** list with color badges and medicine count; filter by color, issue-date range and dispensed / not dispensed; text search in e-code, patient and doctor name
+- **Detail page:** prescription info (doctor, hospital, patient, pharmacy) and its medicines with dosage, box count, price and total
+- **Update:** edit date, color, doctor, patient and pharmacy (the e-code is the primary key and stays fixed)
+- **Delete:** with confirmation dialog that says how many medicine lines are removed with it (`ON DELETE CASCADE`)
+- **Medicines on a prescription (`Prescription_Medicine`):** add a medicine with dosage and box count; remove it with confirmation
+- **Validation:** e-code format (3–20 letters/digits/`-`), duplicate e-code (MySQL error 1062), valid date not in the future and not before the patient's birth date, color must be one of the 5 ENUM values, doctor/patient/pharmacy must exist; dosage 1–50 chars, box count 1–99, the same medicine cannot be added twice to one prescription
+- **Sample data:** Hospital, Doctor, Patient, Prescription, Prescription_Medicine sections of `database/seed.sql`
 
 ## 5. Testing (screenshots)
 

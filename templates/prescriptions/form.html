@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "prescriptions/_macros.html" import styles, color_legend %}
+{% set creating = mode == 'create' %}
+{% block title %}{{ 'New prescription' if creating else 'Edit ' ~ p.e_code }}{% endblock %}
+{% block content %}
+{{ styles() }}
+<div class="page-header">
+  <h1><i class="bi bi-file-earmark-medical"></i> {{ 'New prescription' if creating else 'Edit prescription ' ~ p.e_code }}</h1>
+  <a href="{{ url_for('prescriptions.index') if creating else url_for('prescriptions.detail', e_code=p.e_code) }}" class="btn btn-light"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card shadow-sm"><div class="card-body">
+<form method="post" novalidate class="row g-3">
+  <div class="col-md-4">
+    <label class="form-label">E-code *</label>
+    {% if creating %}
+      <input type="text" name="e_code" class="form-control text-uppercase" maxlength="20" required value="{{ p.get('e_code', '') }}">
+      <div class="form-text">Suggested next code; letters, digits and '-' only.</div>
+    {% else %}
+      <input type="text" class="form-control" value="{{ p.e_code }}" disabled>
+      <div class="form-text">The e-code is the key and cannot be changed.</div>
+    {% endif %}
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Issue date *</label>
+    <input type="date" name="issue_date" class="form-control" required max="{{ today }}" value="{{ p.get('issue_date', '') }}">
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Color *</label>
+    <select name="color" class="form-select" required>
+      <option value="">Select…</option>
+      {% for c in colors %}<option value="{{ c }}" {{ 'selected' if p.get('color') == c }}>{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+
+  <div class="col-md-4">
+    <label class="form-label">Doctor *</label>
+    <select name="doctor_diploma_no" class="form-select" required>
+      <option value="">Select a doctor…</option>
+      {% for d in doctors %}
+        <option value="{{ d.diploma_no }}" {{ 'selected' if p.get('doctor_diploma_no') == d.diploma_no }}>{{ d.name }} — {{ d.specialty }} ({{ d.hospital }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Patient *</label>
+    <select name="patient_tc_no" class="form-select" required>
+      <option value="">Select a patient…</option>
+      {% for pa in patients %}
+        <option value="{{ pa.tc_no }}" {{ 'selected' if p.get('patient_tc_no') == pa.tc_no }}>{{ pa.name }} — TC {{ pa.tc_no }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Dispensed by pharmacy</label>
+    <select name="pharmacy_license_no" class="form-select">
+      <option value="">Not dispensed yet</option>
+      {% for ph in pharmacies %}
+        <option value="{{ ph.license_no }}" {{ 'selected' if p.get('pharmacy_license_no') == ph.license_no }}>{{ ph.name }} ({{ ph.city }})</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <button class="btn btn-primary"><i class="bi bi-check-lg"></i> {{ 'Create prescription' if creating else 'Save changes' }}</button>
+    {{ color_legend() }}
+  </div>
+</form>
+</div></div>
+{% if creating %}<p class="small text-muted mt-2">After creating the prescription you can add its medicines.</p>{% endif %}
+{% endblock %}

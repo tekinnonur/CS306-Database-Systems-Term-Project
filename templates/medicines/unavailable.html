@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Medicines & Stock{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='medicine.css') }}">
+<div class="ece-module"><section class="ece-card"><h1>Medicine &amp; Stock</h1><p>Database unavailable. Check the MySQL connection and table definitions.</p><a href="{{ url_for('medicines.index') }}">Try again</a></section></div>
+{% endblock %}

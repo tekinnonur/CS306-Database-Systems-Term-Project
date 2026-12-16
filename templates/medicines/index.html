@@ -1,19 +1,39 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 {% block title %}Medicines & Stock{% endblock %}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endmacro %}
+{% macro stock_hidden(s, prefix='') %}
+<input type="hidden" name="{{ prefix }}license_no" value="{{ s.license_no }}">
+<input type="hidden" name="{{ prefix }}barcode" value="{{ s.barcode }}">
+<input type="hidden" name="{{ prefix }}expiration_date" value="{{ s.expiration_date }}">
+{% endmacro %}
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='medicine.css') }}">
 <div class="page-header">
   <div>
-    <h1><i class="bi bi-capsule"></i> Medicines & Stock</h1>
-    <p class="text-muted mb-0">Owner: Ece Gönüldaş &middot; starter page (Read only for now)</p>
+    <h1><i class="bi bi-capsule"></i> Medicines &amp; Stock</h1>
+    <p class="text-muted mb-0">Medicine catalog and pharmacy inventory stored in MySQL (tables <code>Medicine</code>, <code>Stock</code>) · Owner: Ece Gönüldaş</p>
   </div>
+  <a class="btn btn-light" href="#stock"><i class="bi bi-arrow-down"></i> Go to stock</a>
 </div>
-<div class="card shadow-sm"><div class="card-body p-0">
-<table class="table table-hover align-middle mb-0">
-  <thead><tr>{% for col in (rows[0].keys() if rows else []) %}<th>{{ col }}</th>{% endfor %}</tr></thead>
-  <tbody>
-  {% for r in rows %}<tr>{% for v in r.values() %}<td>{{ v if v is not none else '—' }}</td>{% endfor %}</tr>
-  {% else %}<tr><td class="text-center text-muted py-4">No records.</td></tr>{% endfor %}
-  </tbody>
-</table>
-</div></div>
+<div class="ece-module">
+<section class="ece-card" id="medicines"><div class="ece-section-head"><div><h2>Medicines</h2><p>{{ medicines|length }} matching record(s)</p></div></div>
+<form method="get" action="{{ url_for('medicines.index') }}#medicines" class="ece-search"><label>Search by name or active ingredient<input name="q" value="{{ q }}" placeholder="e.g. paracetamol" maxlength="120"></label><button class="ece-btn">Search</button><a class="ece-btn secondary" href="{{ url_for('medicines.index') }}#medicines">Clear</a></form>
+<div class="ece-table-wrap"><table><thead><tr><th>Barcode</th><th>Medicine</th><th>Active ingredient</th><th>Form</th><th>Price (TL)</th><th>Manufacturer</th><th>Actions</th></tr></thead><tbody>
+{% for m in medicines %}<tr><td>{{ m.barcode }}</td><td><strong>{{ m.name }}</strong></td><td>{{ m.active_ingredient }}</td><td>{{ m.form }}</td><td>{{ m.price }}</td><td>{{ m.manufacturer_name }}</td><td><div class="ece-actions"><a class="ece-btn secondary small" href="{{ url_for('medicines.index', edit_medicine=m.barcode, q=q, _anchor='medicine-form') }}">Edit</a><form method="post" action="{{ url_for('medicines.delete') }}" class="js-confirm-delete" data-confirm="Delete {{ m.name }} and all its stock records? Medicines used in prescriptions cannot be deleted.">{{ csrf() }}<input type="hidden" name="barcode" value="{{ m.barcode }}"><button class="ece-btn danger small">Delete</button></form></div></td></tr>
+{% else %}<tr><td colspan="7" class="ece-empty">No medicines found.</td></tr>{% endfor %}</tbody></table></div>
+<div id="medicine-form" class="ece-form-panel"><h3>{{ 'Edit medicine' if edit_m else 'Add medicine' }}</h3><form method="post" action="{{ url_for('medicines.update') if edit_m else url_for('medicines.create') }}">{{ csrf() }}{% if edit_m %}<input type="hidden" name="old_barcode" value="{{ edit_m.barcode }}">{% endif %}<div class="ece-fields">
+<label>Barcode <input name="barcode" maxlength="20" required value="{{ edit_m.barcode if edit_m else '' }}"></label>
+<label>Medicine name <input name="name" maxlength="100" required value="{{ edit_m.name if edit_m else '' }}"></label>
+<label>Active ingredient <input name="active_ingredient" maxlength="100" required value="{{ edit_m.active_ingredient if edit_m else '' }}"></label>
+<label>Form <input name="form" maxlength="30" required placeholder="e.g. Tablet" value="{{ edit_m.form if edit_m else '' }}"></label>
+<label>Price (TL) <input type="number" name="price" min="0" max="99999999.99" step="0.01" required value="{{ edit_m.price if edit_m else '' }}"></label>
+<label>Manufacturer <select name="manufacturer_name" required><option value="">Select manufacturer</option>{% for f in manufacturers %}<option value="{{ f.name }}" {% if edit_m and edit_m.manufacturer_name == f.name %}selected{% endif %}>{{ f.name }} ({{ f.country }})</option>{% endfor %}</select></label></div>
+<div class="ece-actions"><button class="ece-btn" {% if not manufacturers %}disabled{% endif %}>{{ 'Save changes' if edit_m else 'Add medicine' }}</button>{% if edit_m %}<a class="ece-btn secondary" href="{{ url_for('medicines.index') }}#medicine-form">Cancel</a>{% endif %}</div>{% if not manufacturers %}<p>Add manufacturer sample data first.</p>{% endif %}</form></div></section>
+<section class="ece-card" id="stock"><div class="ece-section-head"><div><h2>Pharmacy stock</h2><p>{{ stocks|length }} matching record(s)</p></div></div>
+<form method="get" action="{{ url_for('medicines.index') }}#stock" class="ece-search"><label>Filter by pharmacy<select name="pharmacy"><option value="">All pharmacies</option>{% for p in pharmacies %}<option value="{{ p.license_no }}" {% if pharmacy == p.license_no|string %}selected{% endif %}>{{ p.name }} ({{ p.license_no }})</option>{% endfor %}</select></label><button class="ece-btn">Filter</button><a class="ece-btn secondary" href="{{ url_for('medicines.index') }}#stock">Clear</a></form>
+<div class="ece-table-wrap"><table><thead><tr><th>Pharmacy</th><th>Medicine</th><th>Expiration date</th><th>Boxes</th><th>Actions</th></tr></thead><tbody>{% for s in stocks %}<tr><td>{{ s.pharmacy_name }}</td><td><strong>{{ s.medicine_name }}</strong> ({{ s.barcode }})</td><td>{{ s.expiration_date }} {% if s.expiration_date < today %}<span class="ece-expired">Expired</span>{% endif %}</td><td>{{ s.box_count }}</td><td><div class="ece-actions"><a class="ece-btn secondary small" href="{{ url_for('medicines.index', edit_stock=1, license_no=s.license_no, barcode=s.barcode, expiration_date=s.expiration_date, _anchor='stock-form') }}">Edit</a><form method="post" action="{{ url_for('medicines.delete_stock') }}" class="js-confirm-delete" data-confirm="Delete the stock record of {{ s.medicine_name }} at {{ s.pharmacy_name }} (expires {{ s.expiration_date }})?">{{ csrf() }}{{ stock_hidden(s) }}<button class="ece-btn danger small">Delete</button></form></div></td></tr>{% else %}<tr><td colspan="5" class="ece-empty">No stock records found.</td></tr>{% endfor %}</tbody></table></div>
+<div class="ece-form-panel" id="stock-form"><h3>{{ 'Edit stock' if edit_s else 'Add stock' }}</h3><form method="post" action="{{ url_for('medicines.update_stock') if edit_s else url_for('medicines.create_stock') }}">{{ csrf() }}{% if edit_s %}{{ stock_hidden(edit_s, 'old_') }}{% endif %}<div class="ece-fields stock-fields">
+<label>Pharmacy<select name="license_no" required><option value="">Select pharmacy</option>{% for p in pharmacies %}<option value="{{ p.license_no }}" {% if edit_s and edit_s.license_no == p.license_no %}selected{% endif %}>{{ p.name }} ({{ p.license_no }})</option>{% endfor %}</select></label>
+<label>Medicine<select name="barcode" required><option value="">Select medicine</option>{% for m in choices %}<option value="{{ m.barcode }}" {% if edit_s and edit_s.barcode == m.barcode %}selected{% endif %}>{{ m.name }} (#{{ m.barcode }})</option>{% endfor %}</select></label>
+<label>Expiration date<input type="date" name="expiration_date" min="1000-01-01" max="9999-12-31" required value="{{ edit_s.expiration_date if edit_s else '' }}"></label><label>Box count<input type="number" name="box_count" min="0" max="2147483647" step="1" required value="{{ edit_s.box_count if edit_s else '' }}"></label></div><div class="ece-actions"><button class="ece-btn" {% if not pharmacies or not choices %}disabled{% endif %}>{{ 'Save changes' if edit_s else 'Add stock' }}</button>{% if edit_s %}<a class="ece-btn secondary" href="{{ url_for('medicines.index') }}#stock-form">Cancel</a>{% endif %}</div>{% if not pharmacies or not choices %}<p>At least one pharmacy and medicine must exist before adding stock.</p>{% endif %}</form></div></section></div>
 {% endblock %}

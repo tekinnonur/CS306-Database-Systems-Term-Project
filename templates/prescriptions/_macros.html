@@ -1,0 +1,26 @@
+{# Shared bits for the Prescriptions pages (Egemen Kuş). #}
+
+{# Small style block for the color badges; uses the shared theme otherwise. #}
+{% macro styles() %}
+<style>
+  .rx-badge { display: inline-block; border-radius: 999px; padding: .15rem .65rem; font-size: .75rem; font-weight: 600; color: #fff; white-space: nowrap; }
+  .rx-White  { background: #fff; color: #374151; border: 1px solid #d1d5db; }
+  .rx-Red    { background: #dc2626; }
+  .rx-Green  { background: #16a34a; }
+  .rx-Orange { background: #ea580c; }
+  .rx-Purple { background: #7c3aed; }
+  .rx-info dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color: #6b7280; font-weight: 600; }
+  .rx-info dd { margin-bottom: .9rem; }
+</style>
+{% endmacro %}
+
+{% macro color_badge(color) %}<span class="rx-badge rx-{{ color }}">{{ color }}</span>{% endmacro %}
+
+{% macro color_legend() %}
+<p class="small text-muted mb-0">
+  {{ color_badge('White') }} normal &nbsp;
+  {{ color_badge('Red') }} narcotic &nbsp;
+  {{ color_badge('Green') }} psychotropic &nbsp;
+  {{ color_badge('Orange') }} {{ color_badge('Purple') }} other controlled medicines
+</p>
+{% endmacro %}
