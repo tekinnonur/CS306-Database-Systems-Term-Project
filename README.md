@@ -85,8 +85,16 @@ static/             style.css, app.js
 - **Validation:** pharmacy must exist in MySQL, name 2–100 chars, rating 1–5, comment 5–1000 chars
 - Also: project skeleton, `db.py`, shared layout/theme, `init_db.py`, sample data files
 
-### Altyn Jytdanova — Pharmacies
-_TODO_
+### Altyn Jytdanova — Pharmacies (MySQL)
+Tables: `Pharmacy`, `Pharmacist` and `Duty_Day`. Files: `routes/pharmacies.py`, `templates/pharmacies/`.
+- **Create:** new pharmacy form; the owner is chosen from a dropdown that lists only pharmacists who do not own another pharmacy
+- **Read:** pharmacy list with owner name; search by city (dropdown) and district (text)
+- **Update:** edit name, city, district, phone and owner; the license no is the primary key and cannot be changed (MongoDB reviews refer to it)
+- **Delete:** confirmation dialog that says how many stock records and duty days are deleted with the pharmacy (`ON DELETE CASCADE`)
+- **Pharmacist:** add and delete on the same page; a pharmacist who owns a pharmacy cannot be deleted (`ON DELETE RESTRICT`) and a readable message is shown
+- **Duty days (`Duty_Day`):** add and delete; a duplicate date for the same pharmacy is rejected (MySQL error 1062)
+- **Validation:** license/diploma no 3–20 letters/digits/`-`, name 2–100 chars, city and district 2–50 chars, phone 7–20 chars, graduation year 1950 to the current year, valid duty date, owner must exist and be free
+- **Sample data:** Pharmacist, Pharmacy and Duty_Day sections of `database/seed.sql`
 
 ### Ece Gönüldaş — Medicines & Stock (MySQL)
 Implemented the MySQL-backed Medicine and Stock page, supporting create, read, update and delete operations, medicine name/active ingredient search, manufacturer selection, pharmacy-based inventory filtering, expiration dates and box quantities. Added input validation, deletion confirmation, success/error messages, and database constraint handling. Prepared example data scripts for Manufacturer, Medicine and Stock.
@@ -123,8 +131,18 @@ Each member adds screenshots for their page: insert, retrieve, search/filter, up
 | Invalid input | Empty form → 4 validation errors, nothing saved | ![](screenshots/reviews/8-invalid.png) |
 | Database evidence | `pharmacy_nosql.reviews` in MongoDB Compass: 7 documents with all fields | ![](screenshots/reviews/9-mongodb.png) |
 
-### Pharmacies — Altyn Jytdanova
-_TODO_
+### Pharmacies (MySQL) — Altyn Jytdanova
+
+| Test | Result | Screenshot |
+|---|---|---|
+| Retrieve all pharmacies | List shows all pharmacies with their owners | ![](screenshots/pharmacies/1-list.png) |
+| Search / filter | City = Istanbul → only the 3 pharmacies in Istanbul are shown | ![](screenshots/pharmacies/2-search.png) |
+| Insert — result | "Pharmacy added." and the new pharmacy appears in the list | ![](screenshots/pharmacies/4-create-success.png) |
+| Update | Name edited (license no is locked) → "Pharmacy updated." | ![](screenshots/pharmacies/5-update.png) |
+| Delete — confirmation | Confirmation dialog appears before anything is deleted (Cancel / Delete) | ![](screenshots/pharmacies/6-delete-confirm.png) |
+| Delete — result | "Pharmacy deleted." and the pharmacy is gone | ![](screenshots/pharmacies/7-delete-success.png) |
+| Invalid input | License no that already exists → error message, nothing saved | ![](screenshots/pharmacies/8-invalid.png) |
+| Database constraint | Deleting a pharmacist who owns a pharmacy is blocked with a clear message | ![](screenshots/pharmacies/9-restrict.png) |
 
 ### Medicines & Stock — Ece Gönüldaş
 _TODO_
