@@ -147,8 +147,41 @@ Each member adds screenshots for their page: insert, retrieve, search/filter, up
 | Database evidence | `SELECT * FROM Pharmacy` in MySQL Workbench shows the rows saved by the app | ![](screenshots/pharmacies/10-workbench.png) |
 | Delete — database evidence | The same query after the delete: 5 rows instead of 6, the deleted pharmacy is gone | ![](screenshots/pharmacies/11-workbench-delete.png) |
 
-### Medicines & Stock — Ece Gönüldaş
-_TODO_
+### Medicines & Stock (MySQL) — Ece Gönüldaş
+
+| Test | Result | Screenshot |
+|---|---|---|
+| Medicine — retrieve | All 8 sample medicines are displayed with barcode, active ingredient, form, price and manufacturer. | ![](screenshots/medicines/01-medicine-list.png) |
+| Stock — retrieve | The inventory lists 10 stock records before any test changes. | ![](screenshots/medicines/02-stock-list.png) |
+| Stock — details | Expiration dates, box counts, an expired batch, a zero-stock batch and the add-stock form are visible. | ![](screenshots/medicines/03-stock-details.png) |
+| Medicine — insert form | Test Aspirin (barcode 9990000000001) is entered at 55.00 TL with Demo Pharma A selected. | ![](screenshots/medicines/04-medicine-create-form.png) |
+| Medicine — insert result | Test Aspirin appears in the list; the medicine count increases from 8 to 9. | ![](screenshots/medicines/05-medicine-create-success.png) |
+| Medicine — update form | The existing 55.00 TL price is changed to 75.00 TL in the edit form. | ![](screenshots/medicines/06-medicine-update-form.png) |
+| Medicine — update result | The list displays the updated price of 75.00 TL. | ![](screenshots/medicines/07-medicine-update-result.png) |
+| Medicine — duplicate input | A second medicine is entered using the existing Test Aspirin barcode. | ![](screenshots/medicines/08-medicine-duplicate-form.png) |
+| Medicine — duplicate rejection | The duplicate primary key is rejected with a readable error; the list remains at 9 records. | ![](screenshots/medicines/09-medicine-duplicate-error.png) |
+| RESTRICT — confirmation | The confirmation dialog warns that medicines used in prescriptions cannot be deleted. | ![](screenshots/medicines/10-medicine-delete-confirm.png) |
+| RESTRICT — result | Deleting Demo Paracetamol is blocked because it is referenced by a prescription; 9 medicines remain. | ![](screenshots/medicines/11-medicine-restrict-error.png) |
+| Stock — insert form | Hayat Eczanesi (LIC-34-001), Test Aspirin, 2028-12-31 and 50 boxes are entered. | ![](screenshots/medicines/12-stock-create-form.png) |
+| Stock — insert result | The new batch appears with the correct pharmacy, expiration date and 50 boxes. | ![](screenshots/medicines/13-stock-create-result.png) |
+| Stock — filter | Selecting Hayat Eczanesi returns only its 3 stock records. | ![](screenshots/medicines/14-stock-filter.png) |
+| Stock — update form | The Test Aspirin batch is edited from 50 to 35 boxes. | ![](screenshots/medicines/15-stock-update-form.png) |
+| Stock — update result | The updated batch shows 35 boxes; the total remains 11 stock records. | ![](screenshots/medicines/16-stock-update-result.png) |
+| Stock — invalid input | A negative box count of -5 is entered. | ![](screenshots/medicines/17-stock-invalid-form.png) |
+| Stock — validation result | Browser validation prevents submission because the minimum box count is 0; no negative batch is added. | ![](screenshots/medicines/18-stock-invalid-warning.png) |
+| MySQL — persistence evidence | MySQL CLI queries confirm Test Aspirin at 75.00 TL and its Hayat Eczanesi stock at 35 boxes, expiring 2028-12-31. | ![](screenshots/medicines/19-mysql-database-evidence.png) |
+| Stock — delete confirmation | The dialog identifies the Test Aspirin batch and its pharmacy and expiration date. | ![](screenshots/medicines/20-stock-delete-confirm.png) |
+| Stock — delete result | Test Aspirin stock disappears and the inventory count drops from 11 to 10. | ![](screenshots/medicines/21-stock-delete-result.png) |
+| Medicine — delete confirmation | The confirmation dialog is displayed before deleting Test Aspirin. | ![](screenshots/medicines/22-medicine-delete-confirm.png) |
+| Medicine — delete result | The medicine is removed successfully; the medicine count drops from 9 to 8. | ![](screenshots/medicines/23-medicine-delete-result.png) |
+| CASCADE — confirmation | Demo Vitamin C is selected for deletion along with its related stock. | ![](screenshots/medicines/24-cascade-delete-confirm.png) |
+| CASCADE — medicine result | Demo Vitamin C is removed and the medicine count drops from 8 to 7. | ![](screenshots/medicines/25-cascade-medicine-result.png) |
+| CASCADE — stock result | The associated Vitamin C stock disappears automatically; the stock count drops from 10 to 9. | ![](screenshots/medicines/26-cascade-stock-result.png) |
+| Medicine — name search | Searching for Demo Paracetamol returns exactly one medicine. | ![](screenshots/medicines/27-medicine-name-search.png) |
+| Medicine — matching search | Searching for Omeprazole returns exactly one medicine; the term matches both name and ingredient. | ![](screenshots/medicines/28-medicine-ingredient-search.png) |
+| Automated validation tests | All 7 unit tests pass (OK), including valid and invalid fields, prices, stock keys and boundary values. | ![](screenshots/medicines/29-python-unit-tests.png) |
+| Medicine — no results | Searching for Acid before re-adding Test Aspirin returns 0 records and displays No medicines found. | ![](screenshots/medicines/30-medicine-search-no-results.png) |
+| Medicine — active ingredient search | After re-adding Test Aspirin, searching for Acid returns it through its active ingredient, Acetylsalicylic acid, not its medicine name. | ![](screenshots/medicines/31-medicine-active-ingredient-only.png) |
 
 ### Prescriptions (MySQL) — Egemen Kuş
 
