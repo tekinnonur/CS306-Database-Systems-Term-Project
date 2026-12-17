@@ -136,6 +136,9 @@ Each page was tested for insert, retrieve, search/filter, update, delete and inv
 | Delete — result | "Review deleted." and the review is gone | ![](screenshots/reviews/7-delete-success.png) |
 | Invalid input | Empty form → 4 validation errors, nothing saved | ![](screenshots/reviews/8-invalid.png) |
 | Database evidence | `pharmacy_nosql.reviews` in MongoDB Compass: 7 documents with all fields | ![](screenshots/reviews/9-mongodb.png) |
+| MongoDB — after insert | Compass, filter `{ patient_name: "Compass Test" }`: the review added in the app is a new document (collection count 7 → 8) | ![](screenshots/reviews/10-mongodb-insert.png) |
+| MongoDB — after update | Same document after editing in the app: rating 5, new comment, 2 tags, `updated_at` later than `created_at` | ![](screenshots/reviews/11-mongodb-update.png) |
+| MongoDB — after delete | Same filter after deleting in the app: no results, collection back to 7 documents | ![](screenshots/reviews/12-mongodb-delete.png) |
 
 ### Pharmacies (MySQL) — Altyn Jytdanova
 
