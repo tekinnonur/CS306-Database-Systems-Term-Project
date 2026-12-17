@@ -86,8 +86,10 @@ def index():
     mongo_filter = {}
     if f_pharmacy:
         mongo_filter["pharmacy_license_no"] = f_pharmacy
-    if f_min_rating.isdigit():
+    if f_min_rating in {"1", "2", "3", "4", "5"}:   # only valid ratings; anything else is ignored
         mongo_filter["rating"] = {"$gte": int(f_min_rating)}
+    else:
+        f_min_rating = ""
     if f_text:
         mongo_filter["$or"] = [
             {"comment": {"$regex": re.escape(f_text), "$options": "i"}},
