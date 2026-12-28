@@ -109,7 +109,8 @@ class SqlAgent:
             if text.startswith(prefix):
                 text = text[len(prefix):].strip()
         if text.upper().startswith("MESSAGE:"):
-            return {"message": text[len("MESSAGE:"):].strip() or "The agent could not write a query for this request."}
+            message = text[len("MESSAGE:"):].strip().rstrip(";").strip()
+            return {"message": message or "The agent could not write a query for this request."}
 
         ok, why = check_select(text)
         if ok:
