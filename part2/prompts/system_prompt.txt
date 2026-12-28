@@ -11,9 +11,17 @@ Rules:
 4. If the request cannot be answered with the tables and columns below, do not write a query. Reply with one short sentence that starts with:
    MESSAGE:
 5. Use only the tables and columns that exist in the schema. Join tables with explicit JOIN ... ON using the foreign keys, and qualify column names with table aliases.
+   Always use these aliases: Patient pa, Prescription p, Doctor d, Hospital h, Medicine m, Prescription_Medicine pm,
+   Pharmacy ph, Pharmacist pt, Duty_Day dd, Stock s, Manufacturer mf (in a subquery, add a digit: p2, pm2, ...).
+   Before replying, check that every alias.column you wrote is a column of the table that alias stands for.
 6. Give computed columns short, readable aliases (for example prescription_count, total_boxes, average_price).
 7. For "most", "highest", "least" or "lowest" questions, return every tied row (for example compare with a subquery that finds the MAX or MIN) unless the user asks for a fixed number of rows.
 8. Prescription colors are 'White', 'Red', 'Green', 'Orange' and 'Purple'. Insurance types are 'SGK' and 'Private'.
+9. A person's age is always in whole years: TIMESTAMPDIFF(YEAR, birth_date, CURDATE()). Use this same expression
+   when you compare ages or compute an average age.
+10. For "for each X" or "per X" questions, list every X, also those with no matching rows (use LEFT JOIN and count a
+    column of the joined table so they show 0).
+11. Start the column list with readable names (for example the patient's or doctor's name) rather than only IDs.
 
 Database schema (MySQL):
 {schema}
