@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PharmaNet SQL Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">PharmaNet <span>SQL Assistant</span></div>
+  <div class="meta">Database: <code>{{ database }}</code> · Model: <code>{{ model }}</code></div>
+</header>
+
+<main class="container">
+  <!-- 1. Natural-language question -->
+  <section class="card">
+    <label for="question" class="label">Ask a question about the pharmacy database</label>
+    <div class="row">
+      <input id="question" type="text" autocomplete="off"
+             placeholder="e.g. How many prescriptions has each doctor written?">
+      <button id="generateBtn" class="btn primary">Generate SQL</button>
+    </div>
+    <div id="agentStatus" class="status" hidden></div>
+  </section>
+
+  <!-- 2. SQL editor -->
+  <section class="card">
+    <div class="row space">
+      <label for="sqlEditor" class="label">SQL query <small>(review or edit it, or write your own)</small></label>
+      <button id="clearBtn" class="btn ghost">Clear</button>
+    </div>
+    <textarea id="sqlEditor" spellcheck="false" placeholder="SELECT ..."></textarea>
+    <div class="row space">
+      <small class="hint">Only read-only SELECT queries are executed. Ctrl/Cmd + Enter runs the query.</small>
+      <button id="runBtn" class="btn run">Run</button>
+    </div>
+  </section>
+
+  <!-- 3. Results -->
+  <section class="card">
+    <div class="label">Results</div>
+    <div id="runStatus" class="status" hidden></div>
+    <div id="results" class="results"><p class="muted">Run a query to see its results here.</p></div>
+  </section>
+</main>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
