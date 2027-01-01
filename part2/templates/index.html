@@ -1,50 +1,37 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PharmaNet SQL Assistant</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QueryRx · Pharmacy SQL workspace</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script defer src="{{ url_for('static', filename='app.js') }}"></script>
 <body>
-<header class="topbar">
-  <div class="brand">PharmaNet <span>SQL Assistant</span></div>
-  <div class="meta">Database: <code>{{ database }}</code> · Model: <code>{{ model }}</code></div>
-</header>
-
-<main class="container">
-  <!-- 1. Natural-language question -->
-  <section class="card">
-    <label for="question" class="label">Ask a question about the pharmacy database</label>
-    <div class="row">
-      <input id="question" type="text" autocomplete="off"
-             placeholder="e.g. How many prescriptions has each doctor written?">
-      <button id="generateBtn" class="btn primary">Generate SQL</button>
-    </div>
-    <div id="agentStatus" class="status" hidden></div>
-  </section>
-
-  <!-- 2. SQL editor -->
-  <section class="card">
-    <div class="row space">
-      <label for="sqlEditor" class="label">SQL query <small>(review or edit it, or write your own)</small></label>
-      <button id="clearBtn" class="btn ghost">Clear</button>
-    </div>
-    <textarea id="sqlEditor" spellcheck="false" placeholder="SELECT ..."></textarea>
-    <div class="row space">
-      <small class="hint">Only read-only SELECT queries are executed. Ctrl/Cmd + Enter runs the query.</small>
-      <button id="runBtn" class="btn run">Run</button>
-    </div>
-  </section>
-
-  <!-- 3. Results -->
-  <section class="card">
-    <div class="label">Results</div>
-    <div id="runStatus" class="status" hidden></div>
-    <div id="results" class="results"><p class="muted">Run a query to see its results here.</p></div>
-  </section>
-</main>
-
-<script src="{{ url_for('static', filename='app.js') }}"></script>
-</body>
-</html>
+<svg style="display:none" aria-hidden="true"><defs>
+<symbol id="capsule" viewBox="0 0 24 24"><path d="M4 12 12 4a5.66 5.66 0 0 1 8 8l-8 8a5.66 5.66 0 0 1-8-8Z M8 8l8 8"/><path d="M8 8l8 8-4 4a5.66 5.66 0 0 1-8-8Z" fill="currentColor"/></symbol>
+<symbol id="db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M10 4q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9ZM19 1v6m-3-3h6"/></symbol>
+<symbol id="table" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 9h20M2 15h20M9 9v12"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+</defs></svg>
+<header><nav><strong><i><svg><use href="#capsule"/></svg></i>QueryRx</strong>
+<span><svg><use href="#db"/></svg>{{ database }}</span><small><svg><use href="#lock"/></svg>Read-only</small></nav></header>
+<main>
+<div class="title"><h1>Query workspace</h1><span><svg><use href="#spark"/></svg>{{ model }}</span></div>
+<div class="grid">
+<section>
+<h2><label for="question"><b>01</b>Question</label></h2>
+<textarea id="question" placeholder="Ask about medicines, stock or prescriptions…" maxlength="4000"></textarea>
+<footer><span id="timing" role="status"></span><button id="generate"><svg><use href="#spark"/></svg><span>Generate SQL</span></button></footer>
+</section>
+<section>
+<h2><label for="sql"><b>02</b>SQL editor</label><button class="link" id="copy">Copy SQL</button></h2>
+<textarea id="sql" spellcheck="false" autocapitalize="off" placeholder="Review generated SQL or type a SELECT query here…"></textarea>
+<footer><span id="origin">Single SELECT only</span><button id="run"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></svg><span>Run</span></button></footer>
+</section>
+</div>
+<section class="results">
+<h2><svg><use href="#table"/></svg>Results<span id="count" role="status"></span></h2>
+<div id="message" role="status"></div>
+<div id="output"></div>
+</section>
+</main></body></html>
