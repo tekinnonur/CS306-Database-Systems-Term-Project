@@ -21,7 +21,7 @@ except ImportError:
 
 # OpenRouter (https://openrouter.ai/keys)
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "PASTE_YOUR_OPENROUTER_API_KEY_HERE")
-MODEL_NAME = os.getenv("MODEL_NAME", "openrouter/free")
+MODEL_NAME = os.getenv("MODEL_NAME", "nvidia/nemotron-3-ultra-550b-a55b:free")
 
 # MySQL - use the READ-ONLY account (SELECT only), never root
 DB_HOST = os.getenv("DB_HOST", "localhost")

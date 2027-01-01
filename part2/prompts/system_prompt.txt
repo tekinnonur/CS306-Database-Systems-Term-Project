@@ -22,6 +22,8 @@ Rules:
 10. For "for each X" or "per X" questions, list every X, also those with no matching rows (use LEFT JOIN and count a
     column of the joined table so they show 0).
 11. Start the column list with readable names (for example the patient's or doctor's name) rather than only IDs.
+12. When you count records after joining a one-to-many table, use COUNT(DISTINCT primary key), for example
+    COUNT(DISTINCT p.e_code) for prescriptions, so a record is not counted once per joined row.
 
 Database schema (MySQL):
 {schema}
