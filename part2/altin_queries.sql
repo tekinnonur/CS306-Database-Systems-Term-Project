@@ -71,12 +71,15 @@ JOIN Medicine m          ON m.barcode = i.barcode
 GROUP BY p.license_no, p.name;
 
 -- Q9. How many duty days do pharmacies have whose owner graduated before the average graduation year of all pharmacists?
-SELECT p.name, COUNT(d.duty_date) AS duty_days
-FROM Pharmacy p
-JOIN Pharmacist ph ON ph.diploma_no = p.owner_diploma_no
-LEFT JOIN Duty_Day d   ON d.license_no = p.license_no
-WHERE ph.graduation_year < (SELECT AVG(graduation_year) FROM Pharmacist)
-GROUP BY p.license_no, p.name;
+SELECT SUM(t.duty_days) AS total_duty_days
+FROM (
+    SELECT p.name, COUNT(d.duty_date) AS duty_days
+    FROM Pharmacy p
+    JOIN Pharmacist ph ON ph.diploma_no = p.owner_diploma_no
+    LEFT JOIN Duty_Day d ON d.license_no = p.license_no
+    WHERE ph.graduation_year < (SELECT AVG(graduation_year) FROM Pharmacist)
+    GROUP BY p.license_no, p.name
+) AS t;
 
 -- Q10. Which pharmacies dispensed prescriptions but have no stock records, and how many prescriptions?
 SELECT p.name, COUNT(r.e_code) AS prescription_count
