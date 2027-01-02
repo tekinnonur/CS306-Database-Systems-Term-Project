@@ -53,6 +53,10 @@ def check_select(sql: str):
     if not sql:
         return False, "The SQL editor is empty. Write a query or generate one first."
 
+    # MySQL runs the code inside /*! ... */ instead of ignoring it, so it is never allowed
+    if "/*!" in sql:
+        return False, "MySQL /*! ... */ comments are not allowed."
+
     if "/*" in sql and "*/" not in sql:
         return False, "The query has an unfinished /* comment."
 

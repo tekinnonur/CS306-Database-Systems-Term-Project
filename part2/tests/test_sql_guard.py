@@ -19,6 +19,8 @@ ALLOWED = [
 ]
 
 REJECTED = [
+    "SELECT 1 /*! + 41 */;",
+    "SELECT * FROM Patient /*!50000 INTO OUTFILE '/tmp/x' */;",
     "",
     "   ",
     "DELETE FROM Patient;",
